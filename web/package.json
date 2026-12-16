@@ -18,7 +18,8 @@
     "delta:dev": "vite --config vite.delta.config.ts",
     "delta:build": "pnpm typecheck && vite build --config vite.delta.config.ts",
     "delta:preview": "vite preview --config vite.delta.config.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "delta:test": "vitest run --config vitest.delta.config.ts"
   },
   "dependencies": {
     "react": "19.3.1",

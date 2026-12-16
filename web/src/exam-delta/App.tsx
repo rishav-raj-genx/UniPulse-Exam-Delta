@@ -1,41 +1,86 @@
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { headerAliases, MAX_BYTES, parseNotice } from './csv';
+import { samples } from './samples';
+import { ComparisonView } from './ComparisonView';
+import type { Notice } from './types';
 
+type Pair = readonly [Notice, Notice];
+function downloadCsv(text: string): string { return `data:text/csv;charset=utf-8,${encodeURIComponent(text)}`; }
 export function ExamDeltaApp(): ReactNode {
+  const [pair, setPair] = useState<Pair | null>(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [aliases, setAliases] = useState(false);
+  const generation = useRef(0);
+  const originalFile = useRef<HTMLInputElement>(null);
+  const correctionFile = useRef<HTMLInputElement>(null);
+  async function load(original: Uint8Array, correction: Uint8Array): Promise<void> {
+    const token = ++generation.current;
+    setBusy(true); setPair(null); setError('');
+    try {
+      const parsed = await Promise.all([parseNotice(original, aliases ? headerAliases : {}), parseNotice(correction, aliases ? headerAliases : {})]);
+      if (generation.current === token) setPair([parsed[0], parsed[1]]);
+    } catch (cause: unknown) {
+      if (generation.current === token) setError(cause instanceof Error ? cause.message : 'Could not read the CSV notices.');
+    } finally { if (generation.current === token) setBusy(false); }
+  }
+  function loadSample(corrected = false): void {
+    void load(new TextEncoder().encode(samples.original), new TextEncoder().encode(corrected ? samples.corrected : samples.correction));
+  }
+  function invalidate(): void {
+    generation.current++; setPair(null); setError(''); setBusy(false);
+  }
+  async function loadFiles(): Promise<void> {
+    const token = ++generation.current;
+    setPair(null); setBusy(false); setError('');
+    const first = originalFile.current?.files?.[0], second = correctionFile.current?.files?.[0];
+    if (!first || !second) { setError('Select both CSV notices.'); return; }
+    if (first.size > MAX_BYTES || second.size > MAX_BYTES) { setError('CSV exceeds 1 MiB. Split the notice.'); return; }
+    setBusy(true);
+    try {
+      const bytes = await Promise.all([first.arrayBuffer(), second.arrayBuffer()]);
+      if (token === generation.current) await load(new Uint8Array(bytes[0]), new Uint8Array(bytes[1]));
+    } catch {
+      if (token === generation.current) { setError('Could not read the selected files. Select both files again.'); setBusy(false); }
+    }
+  }
   return (
-    <div className="min-h-screen bg-[#f5f4ee] text-[#183b39]">
-      <header className="mx-auto flex max-w-5xl items-center justify-between border-b border-[#d6d9ce] px-6 py-5">
-        <div className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="grid h-9 w-9 place-items-center rounded-[13px_13px_13px_2px] bg-[#183b39] text-xl font-bold text-[#f5f4ee]"
-          >
-            u.
-          </span>
-          <div>
-            <span className="text-lg font-bold tracking-tight">UniPulse Exam Delta</span>
-            <span className="ml-3 border-l border-[#b6c2b7] pl-3 text-[10px] font-bold tracking-widest text-[#52655e] uppercase">
-              Standalone · Local Only
-            </span>
-          </div>
-        </div>
-        <span className="rounded-full border border-[#c9cfc2] bg-[#fffefa] px-3 py-1 text-xs font-medium text-[#52655e]">
-          Synthetic teaching example
-        </span>
-      </header>
-
-      <main className="mx-auto max-w-5xl px-6 py-12">
-        <section className="rounded-2xl border border-[#d9ded2] bg-[#fffefa] p-8 shadow-sm">
-          <p className="text-[11px] font-bold tracking-[1.6px] text-[#78552d] uppercase">
-            Deterministic Exam Reconciliation
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#183b39]">
-            Compare exam notices without losing proof.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#52655e]">
-            Runs entirely in your browser on local CSV files. No campus login, API key, or network
-            calls to the campus backend are required.
-          </p>
+    <div className="delta-workspace">
+      <header><strong>UniPulse Exam Delta</strong><span>Local only · Unofficial comparison</span></header>
+      <main>
+        <h1>Compare exam notices without losing proof.</h1>
+        <p>Read two local CSV notices. Files stay in memory. No login or uploads.</p>
+        <section aria-label="Synthetic teaching example">
+          <h2>Synthetic teaching example</h2>
+          <p>Fictional third-semester CSE_AIML notices · Asia/Kolkata</p>
+          <button disabled={busy} onClick={() => { loadSample(); }}>Try these two notices</button>
+          <button disabled={busy} onClick={() => { loadSample(true); }}>Load corrected source</button>
+          <p>{(['original', 'correction', 'labs', 'template'] as const).map((key) => <a key={key} href={downloadCsv(samples[key])} download={`${key}.csv`}>Download {key} CSV </a>)}</p>
         </section>
+        <section aria-label="Local CSV import">
+          <h2>Use my two CSV files</h2>
+          <label>Original CSV <input ref={originalFile} type="file" accept=".csv,text/csv" onChange={invalidate} /></label>
+          <label>Correction CSV <input ref={correctionFile} type="file" accept=".csv,text/csv" onChange={invalidate} /></label>
+          <label><input type="checkbox" checked={aliases} onChange={(event) => { setAliases(event.target.checked); invalidate(); }} />Map documented aliases: exam code, exam date, start time, end time, venue</label>
+          <details><summary>Expected schema v1</summary><p>Use the downloadable template. UTF-8, 1 MiB and 500 rows per notice. Required columns: {samples.template.trim()}. Times use Asia/Kolkata, dates YYYY-MM-DD, times HH:MM, sections A|B or *. Patch blanks inherit. A patch needs base_notice_id and a greater revision.</p></details>
+          <button disabled={busy} onClick={() => { void loadFiles(); }}>Compare local notices</button>
+        </section>
+        {busy && <p role="status">Reading notices…</p>}
+        {error && <p role="alert">{error}</p>}
+        {pair && <>
+          <ComparisonView key={`${pair[0].digest}:${pair[1].digest}`} base={pair[0]} correction={pair[1]} />
+          <h2>Source circulars</h2><p>Digests identify file bytes, not issuer authenticity. Exact physical CSV lines follow.</p>
+          {pair.map((notice) => <section key={notice.digest} aria-label={`Notice ${notice.id}`}>
+            <h3>{notice.id} · revision {notice.revision} · {notice.mode}</h3>
+            {notice.rows.map((row, index) => <details key={index} open={row.errors.length > 0}>
+              <summary>{row.values.title || row.values.exam_id} · lines {row.sources[0]?.lineStart}–{row.sources[0]?.lineEnd}</summary>
+              <pre>{row.sources[0]?.original}</pre>
+              {row.errors.map((issue) => <p role="alert" key={issue}>{issue}</p>)}
+              <dl>{Object.values(row.sources[0]?.cells ?? {}).map((cell) => <div key={cell.column}><dt>{cell.column}</dt><dd>{cell.raw || '(omitted)'}{cell.raw !== cell.normalized && <span> → normalized: {cell.normalized}</span>}</dd></div>)}</dl>
+            </details>)}
+          </section>)}
+        </>}
       </main>
     </div>
   );

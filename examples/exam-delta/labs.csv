@@ -1,0 +1,3 @@
+schema_version,dataset,lab_id,term,branch,semester,sections,title,date,start,end,end_date,room,timezone
+1,SYNTHETIC-CAMPUS,LAB-A,2026-27-T3,CSE_AIML,3,A,Systems lab,2027-01-06,10:00,11:00,,L1,Asia/Kolkata
+1,SYNTHETIC-CAMPUS,LAB-B,2026-27-T3,CSE_AIML,3,B,Systems lab,2027-01-06,11:00,12:00,,L2,Asia/Kolkata

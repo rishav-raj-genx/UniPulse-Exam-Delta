@@ -1,0 +1,107 @@
+[
+  {
+    "exam_id": "E-01",
+    "sitting_id": "MAIN",
+    "sections": "A|B",
+    "changed": true,
+    "kind": "time and room"
+  },
+  {
+    "exam_id": "E-02",
+    "sitting_id": "MAIN",
+    "sections": "A|B",
+    "changed": true,
+    "kind": "room only"
+  },
+  {
+    "exam_id": "E-03",
+    "sitting_id": "MAIN",
+    "sections": "A|B",
+    "changed": true,
+    "kind": "postponement"
+  },
+  {
+    "exam_id": "E-04",
+    "sitting_id": "MAIN",
+    "sections": "A|B",
+    "changed": true,
+    "kind": "cancellation"
+  },
+  {
+    "exam_id": "E-05",
+    "sitting_id": "MAIN",
+    "sections": "A|B",
+    "changed": true,
+    "kind": "new paper"
+  },
+  {
+    "exam_id": "E-06",
+    "sitting_id": "MAIN",
+    "sections": "A|B",
+    "changed": true,
+    "kind": "paper code"
+  },
+  {
+    "exam_id": "E-07",
+    "sitting_id": "MAIN",
+    "sections": "A|B",
+    "changed": true,
+    "kind": "time"
+  },
+  {
+    "exam_id": "E-08",
+    "sitting_id": "MAIN",
+    "sections": "A|B",
+    "changed": true,
+    "kind": "first sitting"
+  },
+  {
+    "exam_id": "E-08",
+    "sitting_id": "SECOND",
+    "sections": "A|B",
+    "changed": true,
+    "kind": "second sitting"
+  },
+  {
+    "exam_id": "E-10",
+    "sitting_id": "MAIN",
+    "sections": "B",
+    "changed": true,
+    "kind": "outside section A"
+  },
+  {
+    "exam_id": "E-11",
+    "sitting_id": "MAIN",
+    "sections": "A|B",
+    "changed": true,
+    "kind": "title"
+  },
+  {
+    "exam_id": "E-12",
+    "sitting_id": "MAIN",
+    "sections": "A|B",
+    "changed": true,
+    "kind": "end time"
+  },
+  {
+    "exam_id": "E-13",
+    "sitting_id": "MAIN",
+    "sections": "A|B",
+    "changed": false,
+    "kind": "unchanged"
+  },
+  {
+    "exam_id": "E-14",
+    "sitting_id": "MAIN",
+    "sections": "A|B",
+    "changed": false,
+    "kind": "unchanged"
+  },
+  {
+    "exam_id": "E-15",
+    "sitting_id": "MAIN",
+    "sections": "A|B",
+    "changed": false,
+    "kind": "unchanged"
+  }
+]

@@ -1,0 +1,4 @@
+schema_version,dataset,notice_id,mode,base_notice_id,revision,timezone,term,branch,semester,sections,exam_id,sitting_id,paper_code,title,date,weekday,start,end,end_date,room,action,prior_start,prior_end,prior_room
+1,SYNTHETIC-CAMPUS,U01,full,,1,Asia/Kolkata,2026-27-T3,CSE_AIML,3,A|B,EX-301,MAIN,DS301,Data Systems,2027-01-06,Wednesday,09:00,10:00,,A2,upsert,,,
+1,SYNTHETIC-CAMPUS,U01,full,,1,Asia/Kolkata,2026-27-T3,CSE_AIML,3,A|B,EX-302,MAIN,MA302,Discrete Methods,2027-01-07,Thursday,09:00,10:00,,A2,upsert,,,
+1,SYNTHETIC-CAMPUS,U01,full,,1,Asia/Kolkata,2026-27-T3,CSE_AIML,3,A|B,EX-399,MAIN,OS399,Operating Systems,2027-01-08,Friday,09:00,10:00,,A2,upsert,,,

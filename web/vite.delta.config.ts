@@ -42,6 +42,7 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 5174,
     strictPort: true,
+    fs: { allow: [resolve(import.meta.dirname), resolve(import.meta.dirname, '../examples/exam-delta')] },
   },
   preview: {
     host: '127.0.0.1',
@@ -51,7 +52,7 @@ export default defineConfig({
   build: {
     outDir: 'dist-delta',
     emptyOutDir: true,
-    rollupOptions: {
+    rolldownOptions: {
       input: resolve(import.meta.dirname, 'delta.html'),
     },
   },

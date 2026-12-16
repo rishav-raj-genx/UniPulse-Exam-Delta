@@ -25,3 +25,22 @@ body {
   outline: 3px solid #ad4b25;
   outline-offset: 4px;
 }
+
+.delta-workspace { max-width: 72rem; margin: auto; padding: 1.5rem; }
+header { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding-bottom: 1rem; border-bottom: 1px solid #b6c2b7; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.8rem); margin: 2rem 0 1rem; font-weight: 650; }
+h2 { font-size: 1.4rem; font-weight: 650; margin-bottom: .75rem; }
+h3, summary { font-weight: 600; }
+section { margin: 1.5rem 0; padding: 1.3rem; border: 1px solid #c9cfc2; border-radius: .75rem; background: #fffefa; }
+p, label, details { margin: .75rem 0; }
+label { display: block; }
+button { margin: .35rem .6rem .35rem 0; padding: .6rem 1rem; border-radius: .4rem; background: #183b39; color: #fffefa; cursor: pointer; }
+button:disabled { opacity: .5; cursor: wait; }
+a { text-decoration: underline; margin-right: 1rem; overflow-wrap: anywhere; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; padding: .75rem; background: #f5f4ee; }
+dl > div { display: grid; grid-template-columns: minmax(7rem, 1fr) 3fr; gap: 1rem; border-bottom: 1px solid #e4e5dd; padding: .25rem; }
+dd { white-space: pre-wrap; overflow-wrap: anywhere; }
+[role="alert"] { color: #8a301d; }
+@media print { button, input, header span { display: none; } section { break-inside: avoid; } }
+.comparison-case { border-top: 1px solid #c9cfc2; margin-top: 1rem; padding: 1rem 0; }
+textarea { display: block; width: 100%; border: 1px solid #52655e; padding: .75rem; }
