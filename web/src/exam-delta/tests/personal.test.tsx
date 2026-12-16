@@ -18,4 +18,6 @@ test('replay disables export and selection binds approval', async () => {
  expect(screen.getByRole('button', { name: 'Download replacement calendar' })).toBeEnabled();
  fireEvent.change(screen.getByLabelText('Section'), { target: { value: 'B' } });
  expect(screen.getByRole('button', { name: 'Download replacement calendar' })).toBeDisabled();
+ fireEvent.change(screen.getByLabelText('Section'), { target: { value: 'X' } });
+ expect(screen.getByText(/Section coverage is unresolved/)).toBeInTheDocument();
 });

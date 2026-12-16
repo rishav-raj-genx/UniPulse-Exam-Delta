@@ -44,3 +44,19 @@ dd { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media print { button, input, header span { display: none; } section { break-inside: avoid; } }
 .comparison-case { border-top: 1px solid #c9cfc2; margin-top: 1rem; padding: 1rem 0; }
 textarea { display: block; width: 100%; border: 1px solid #52655e; padding: .75rem; }
+.source-previews { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.decision { border-left: 5px solid #ad4b25; background: #faf0e6; padding: 1rem; margin-bottom: 1rem; }
+.decision h3 { font-size: clamp(1.3rem,3vw,2rem); }
+input:not([type="checkbox"]), select { border: 1px solid #52655e; padding: .65rem; max-width: 100%; border-radius: .3rem; }
+input[type="checkbox"] { margin-right: .6rem; width: 1.1rem; height: 1.1rem; }
+summary { cursor: pointer; min-height: 44px; padding: .6rem 0; }
+dialog { position: fixed; inset: 0; margin: auto; width: min(64rem,94vw); max-height: 90dvh; overflow: auto; padding: 1.2rem; border: 1px solid #52655e; border-radius: .75rem; background: #fffefa; color: #183b39; }
+dialog::backdrop { background: #183b39aa; }
+mark { background: #ffe0b8; color: #183b39; }
+@media (max-width: 600px) { .delta-workspace { padding: .65rem; } section { padding: .8rem; } .source-previews { grid-template-columns: 1fr; } dl > div { grid-template-columns: 1fr; gap: .2rem; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; animation: none !important; } }
+@media print { body:has(dialog[open]) * { visibility: hidden; } body:has(dialog[open]) .proof, body:has(dialog[open]) .proof * { visibility: visible; } dialog[open] { position: absolute; inset: 0; width: 100%; max-height: none; overflow: visible; border: 0; } }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .9rem; table-layout: fixed; }
+caption { text-align: left; font-weight: 600; padding: .5rem 0; }
+th, td { text-align: left; vertical-align: top; border-bottom: 1px solid #c9cfc2; padding: .5rem; overflow-wrap: anywhere; }
+thead { background: #f5f4ee; }

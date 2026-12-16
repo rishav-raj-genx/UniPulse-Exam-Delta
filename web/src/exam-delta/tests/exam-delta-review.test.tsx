@@ -11,7 +11,7 @@ describe('review safety and useful clarification', () => {
     const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { clipboard: { writeText } });
     render(<ExamDeltaApp />);
-    fireEvent.click(screen.getByRole('button', { name: 'Try these two notices' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Compare sample notices' }));
     const main = await screen.findByRole('article', { name: 'Case EX-301' });
     const bad = screen.getByRole('article', { name: 'Case EX-399' });
     expect(within(bad).getByText('withheld')).toBeInTheDocument();
@@ -45,17 +45,18 @@ describe('review safety and useful clarification', () => {
   });
   it('invalidates prior comparison when input files change or an incomplete pair is submitted', async () => {
     const { container } = render(<ExamDeltaApp />);
-    fireEvent.click(screen.getByRole('button', { name: 'Try these two notices' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Compare sample notices' }));
     await screen.findByRole('article', { name: 'Case EX-301' });
     const input = container.querySelector('input[type=file]');
     if (!input) throw new Error('Missing local file input');
     fireEvent.change(input);
-    expect(screen.queryByRole('article', { name: 'Case EX-301' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Try these two notices' }));
+    expect(screen.getByRole('article', { name: 'Case EX-301' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Compare sample notices' }));
     await screen.findByRole('article', { name: 'Case EX-301' });
     fireEvent.click(screen.getByRole('button', { name: 'Compare local notices' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Select both CSV notices.');
-    expect(screen.queryByRole('article', { name: 'Case EX-301' })).not.toBeInTheDocument();
+    expect(screen.getByText('Select both CSV notices.')).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Case EX-301' }).closest('[inert]')).not.toBeNull();
+    expect(screen.getByRole('article', { name: 'Case EX-301' })).toBeInTheDocument();
   });
   it('omits student information, paths, contact text and unrelated papers from clarification', async () => {
     const result = compareNotices(await parseText(samples.original), await parseText(samples.correction));

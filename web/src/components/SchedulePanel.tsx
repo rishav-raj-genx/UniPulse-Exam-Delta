@@ -5,6 +5,7 @@ import type { DashboardSession } from '../api';
 import { isDate, isEventKind, isTimestamp } from '../types';
 import type { Conflict, EventCreate, Occurrence, PublicPrincipal, RemoteState, ScheduleWindow } from '../types';
 import { campusTime, ConflictBanner } from './ConflictBanner';
+import { ExamDeltaEntry } from './ExamDeltaEntry';
 import { StatusPanel } from './StatusPanel';
 
 interface SchedulePanelProps { session: DashboardSession; principal: PublicPrincipal; onUnauthorized: () => Promise<void> }
@@ -152,6 +153,7 @@ export function SchedulePanel({ session, principal, onUnauthorized }: SchedulePa
         const kind = event.target.value; setDates(isEventKind(kind) ? { ...dates, kind } : { from: dates.from, to: dates.to });
       }}><option value="">All events</option><option value="exam">Exam</option><option value="lab">Lab</option><option value="class">Class</option><option value="holiday">Holiday</option></select></label>
       <button className="text-button" type="submit">Apply dates</button></form>
+    {snapshot.status === 'ready' && <ExamDeltaEntry key={JSON.stringify(principal)} signal={session.signal} />}
     <div className="action-row"><button type="button" className="primary-button" disabled={exporting || snapshot.status !== 'ready'} onClick={() => { void exportCalendar(); }}>{exporting ? 'Preparing calendar…' : 'Download .ics'}</button>
       <p className="field-note">Showing {window.from} to {window.to} (exclusive), up to 366 days.</p></div>
     {error && <StatusPanel kind="error" title={error} />}{notice && <StatusPanel kind="info" title={notice} />}
