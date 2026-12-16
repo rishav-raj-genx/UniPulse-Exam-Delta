@@ -1,3 +1,65 @@
+# UniPulse Exam Delta
+
+Two students receive the same exam correction. Only one now has a clash. Compare the notices, inspect the exact supporting rows, replay just the time change, then download a reviewed replacement calendar.
+
+**Synthetic, unofficial planning tool.** The standalone app reads local CSVs in memory. No account, backend, AI key, university credentials or paid service is required. This repository is source code, not a verified hosted demo.
+
+## Run Exam Delta
+
+Prerequisites: **Node 24.19.0 and pnpm 11.24.0** (pinned in `web/package.json`). From a fresh clone:
+
+```sh
+git clone https://github.com/rishav-raj-genx/UniPulse-Exam-Delta.git
+cd UniPulse-Exam-Delta
+./exam-delta.sh
+```
+
+The script checks versions, installs frozen frontend dependencies, builds and starts **http://127.0.0.1:4175/**. Stop with Ctrl-C. The port must be free. No Python/model setup is needed to use the standalone app. First-time dependency installation needs internet; the built app then loads all runtime assets from loopback.
+
+Equivalent commands from the repository root:
+
+```sh
+pnpm --dir web install --frozen-lockfile
+pnpm --dir web delta:build
+pnpm --dir web delta:preview
+```
+
+## Reproduce the decision
+
+1. Open the loopback URL and choose **Compare sample notices**. The supported changed sitting is selected. Section A shows Data Systems overlapping its lab by 60 minutes, 09:00 → 10:00 and A2 → B3 on 6 January 2027.
+2. Choose **Section B**, then **Section A**, without importing again. B has no new clash in the loaded schedule; A has one.
+3. Follow the timetable's evidence link, then **Show both sources · DS301**. Inspect highlighted cells and inherited values. Escape closes the dialog and restores focus. The supporting lab CSV is expandable in the personal view.
+4. Choose **Why this clash?**, **Undo the time change only** (zero remaining overlap), then **Undo the room change only** (60 minutes). **Reset replay** returns to the approved comparison. Hypothetical views cannot download calendars.
+5. In the EX-301 case choose **Review change**. Review the final time/room and check **I reviewed this selected replacement snapshot**, then **Download replacement calendar**. The unrelated Operating Systems weekday contradiction stays withheld; select that sitting to see the incomplete-export block, or load the corrected source and review afresh.
+6. To use local data, download the [blank schema](examples/exam-delta/template.csv) or [example original](examples/exam-delta/original.csv) and [correction](examples/exam-delta/correction.csv), select both files under **Use my two CSV files**, then **Compare local notices**. The [CSV contract](docs/exam-delta/csv-schema.md) documents required scope, identity and revision fields. Only explicit local actions copy or download anything. **Reset files** clears the comparison.
+
+## Evidence and limits
+
+[Measured evaluation](docs/exam-delta/evaluation.md): 13/13 supported changed sittings matched, 0/4 unchanged sittings falsely flagged. Seven unsupported edit attempts and two full-notice omissions were withheld, not counted as successful matches. These are small synthetic tests, not real-university accuracy claims. [Phase C](docs/exam-delta/phase-c.md) records six independent original-engine interval cases and calendar parsing; [Phase D](docs/exam-delta/phase-d.md) records browser and accessibility checks.
+
+Only bounded UTF-8 CSV is supported; no PDF/OCR or university scraping. Missing rows never silently cancel exams. Ambiguous identity, stale previous values and unresolved section coverage require clarification. The lab selector is a synthetic fixture or no-labs check; arbitrary lab-file import and lab-notice reconciliation are not implemented. Other datasets therefore have exam-only coverage. The optional lazy entry beside UniPulse's authorized schedule uses explicit local files; missing section metadata prevents safe private lab projection. Synthetic fixtures are labeled.
+
+Calendar imports do not guarantee updates or deletion of existing entries. Test in a separate calendar and use the printable change record to reconcile cancellations manually. Interoperability was checked with the independent Python `icalendar` parser, not a third-party calendar importer. Files are not authenticated as official notices. No real calendar is accessed.
+
+## Architecture and attribution
+
+One deterministic TypeScript implementation in `web/src/exam-delta/` powers the standalone React entry and lazy local comparison. Parsing preserves physical CSV lines and cell text; matching applies only source-supported revisions; scoped interval projections compare clashes; the separate calendar writer preserves sitting UIDs across moves. Runtime comparison never calls an AI model. The preserved Python engine is a development-only oracle for supported timed inputs, not a runtime requirement.
+
+| Area | Inherited UniPulse | New Exam Delta work |
+|---|---|---|
+| Access | Authorized campus sessions and schedules | Standalone local CSV workspace; optional lazy entry |
+| Revision | Single-snapshot events | Base/correction matching with evidence and withholding |
+| Impact | Existing Python conflict engine | Selected-section before/after clashes and causal replay |
+| Calendar | Existing occurrence-based export, preserved | Separate reviewed snapshot with stable sitting identity |
+
+Built on [Rishav Raj's UniPulse](https://github.com/rishav-raj-genx/UniPulse), retaining its history and existing documentation. See the [reviewed baseline and provenance](docs/exam-delta/provenance.md) for the exact original revision. Existing attendance, cited chat, authorization and Python services remain inherited work. React/React DOM, Vite, TypeScript, Tailwind, Vitest, Testing Library, Playwright and axe supply UI/build/test infrastructure; exact dependency versions are in [web/package.json](web/package.json) and the frozen lockfile. Python `icalendar` independently parses test exports. Dependencies retain their upstream licenses and notices.
+
+**AI assistance:** OpenAI Codex assisted implementation, tests, documentation and browser automation for Exam Delta. Deterministic outputs and measured checks are reported separately from that development assistance. No claim is made that AI-assisted code was written without help.
+
+## Original UniPulse documentation (preserved)
+
+The following describes the inherited campus assistant and its historical evidence, not a public deployment or release approval for Exam Delta. Its original source links and setup remain for attribution and backend use.
+
 # UniPulse
 
 A local campus assistant: exact attendance calculations, timetable conflicts and calendar export, plus cited answers from authorized PDFs. One Python API owns SQLite; a separate React SPA calls it. Default cohort is CSE_AIML, semester 3. A guest session proves no enrollment. **75% is a configurable calculator target, not an AKTU policy claim.**

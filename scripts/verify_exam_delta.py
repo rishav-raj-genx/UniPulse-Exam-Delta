@@ -70,7 +70,7 @@ def main() -> None:
             [
                 dict(
                     uid=str(e["UID"]),
-                    sequence=int(e["SEQUENCE"]),
+                    sequence=int(str(e["SEQUENCE"])),
                     start=e.decoded("DTSTART").isoformat(),
                     end=e.decoded("DTEND").isoformat(),
                     location=str(e["LOCATION"]),

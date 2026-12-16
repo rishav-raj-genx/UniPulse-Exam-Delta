@@ -1,0 +1,2 @@
+schema_version,dataset,notice_id,mode,base_notice_id,revision,timezone,term,branch,semester,sections,exam_id,sitting_id,paper_code,title,date,weekday,start,end,end_date,room,action,prior_start,prior_end,prior_room
+1,UNSEEN-SYNTHETIC,Q2,patch,Q1,2,Asia/Kolkata,2027-T1,CSE_AIML,4,A|B,Q-21,EVENING,NS21,Night Systems,2027-02-01,Monday,23:30,01:30,2027-02-02,N7,upsert,23:00,01:00,N1
