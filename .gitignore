@@ -25,6 +25,7 @@ var/
 *.log
 node_modules/
 web/dist/
+web/dist-delta/
 test-results/
 playwright-report/
 screenshots/
