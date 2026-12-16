@@ -1,0 +1,21 @@
+import { render, screen, fireEvent } from '@testing-library/react';
+import { expect, test } from 'vitest';
+import { PersonalView } from '../PersonalView';
+import { scenario } from './scenario';
+test('replay disables export and selection binds approval', async () => {
+ const { result, item } = await scenario();
+ render(<PersonalView result={result} decisions={{ pairKey: result.pairKey, choices: { [item.key]: 'accept' } }} />);
+ fireEvent.click(screen.getByRole('checkbox', { name: /DS301/ }));
+ expect(screen.getByText(/1 new conflicts/)).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button', { name: 'Why this clash?' }));
+ fireEvent.click(screen.getByRole('button', { name: 'Undo the time change only' }));
+ expect(screen.getByText(/remaining overlap: 0 minutes/)).toBeInTheDocument();
+ expect(screen.getByRole('button', { name: 'Download replacement calendar' })).toBeDisabled();
+ fireEvent.click(screen.getByRole('button', { name: 'Undo the room change only' }));
+ expect(screen.getByText(/remaining overlap: 60 minutes/)).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button', { name: 'Reset replay' }));
+ fireEvent.click(screen.getByRole('checkbox', { name: /I reviewed/ }));
+ expect(screen.getByRole('button', { name: 'Download replacement calendar' })).toBeEnabled();
+ fireEvent.change(screen.getByLabelText('Section'), { target: { value: 'B' } });
+ expect(screen.getByRole('button', { name: 'Download replacement calendar' })).toBeDisabled();
+});

@@ -1,0 +1,20 @@
+import { expect, test } from 'vitest';
+import { conflictDelta, conflicts, project, replay } from '../impact';
+import { sittingKey } from '../compare';
+import { scenario } from './scenario';
+test('personal projection, stable conflict pairs and coherent causal replay', async () => {
+  const { result, item, context, lab, rows } = await scenario();
+  if (!item.before || !rows[0]) throw new Error('Missing rows');
+  const before = conflicts(project([item.before], [lab], context));
+  const after = conflicts(project(rows, [lab], context));
+  expect(before).toHaveLength(0); expect(after[0]?.minutes).toBe(60);
+  expect(conflictDelta(before, after)[0]?.state).toBe('new');
+  expect(conflicts(project(rows, [{ ...lab, sections: 'B', start: '11:00', end: '12:00' }], { ...context, section: 'B' }))).toHaveLength(0);
+  expect(conflicts(project(replay(result, rows, item.key, 'time'), [lab], context))).toHaveLength(0);
+  expect(replay(result, rows, item.key, 'time')[0]?.values.room).toBe('B3');
+  expect(conflicts(project(replay(result, rows, item.key, 'room'), [lab], context))[0]?.minutes).toBe(60);
+  const shorter = conflicts(project([{ ...rows[0], values: { ...rows[0].values, end: '10:30' } }], [lab], context));
+  expect(conflictDelta(after, shorter)[0]?.state).toBe('changed-duration');
+  expect(conflictDelta(after, [])[0]?.state).toBe('resolved');
+  expect(sittingKey(rows[0].values)).toBe(item.key);
+});

@@ -1,3 +1,4 @@
+import { PersonalView } from './PersonalView';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { compareNotices, reviewCase, reviewedSnapshot } from './compare';
@@ -46,6 +47,7 @@ export function ComparisonView({ base, correction }: ComparisonViewProps): React
         </>}
       </article>;
     })}
+    <PersonalView result={result} decisions={decisions} />
     {clarification && <label>Clarification text<textarea readOnly rows={5} value={clarification} /></label>}
     {clipboardStatus && <p role="status">{clipboardStatus}</p>}
   </section>;

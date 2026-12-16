@@ -122,3 +122,16 @@ export async function parseNotice(input: Uint8Array, aliases: Readonly<Record<st
 export function parseText(text: string, aliases: Readonly<Record<string, string>> = {}): Promise<Notice> {
   return parseNotice(new TextEncoder().encode(text), aliases);
 }
+
+export function parseLabs(text: string): readonly Values[] {
+  if (new TextEncoder().encode(text).length > MAX_BYTES) throw new CsvError('Lab CSV exceeds 1 MiB.');
+  const parsed = records(text.replace(/^\uFEFF/, '')), header = parsed[0]?.fields;
+  if (!header || new Set(header).size !== header.length) throw new CsvError('Lab CSV requires unique headers.');
+  return parsed.slice(1).map((r) => {
+    if (r.fields.length !== header.length) throw new CsvError('Lab row column count differs from header.');
+    const values = Object.fromEntries(header.map((h, i) => [h, r.fields[i]?.trim() ?? '']));
+    const errors = validateValues({ ...values, exam_id: values.lab_id ?? '', sitting_id: 'lab', paper_code: 'lab', action: 'upsert' }, true);
+    if (values.timezone !== 'Asia/Kolkata' || !values.lab_id || errors.length) throw new CsvError(`Invalid lab row ${String(r.start)}: ${errors.join(' ')}`);
+    return Object.freeze(values);
+  });
+}
